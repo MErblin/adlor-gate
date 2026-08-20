@@ -1,0 +1,54 @@
+name: "Adlor Gate AI AST Security Interceptor"
+description: "Scan AI-generated Python and TypeScript code for unsafe execution primitives, hardcoded secrets, and compliance violations."
+author: "Adlor Labs"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  path:
+    description: "Directory or file to scan"
+    required: false
+    default: "."
+  format:
+    description: "Output format: table, json, or sarif"
+    required: false
+    default: "sarif"
+  lang:
+    description: "Language to scan: auto, python, typescript, or all"
+    required: false
+    default: "all"
+  fail-on:
+    description: "Exit code failure threshold: critical, high, medium, or low"
+    required: false
+    default: "high"
+  sarif-file:
+    description: "Path to write SARIF output"
+    required: false
+    default: "results.sarif"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install Adlor Gate
+      shell: bash
+      run: pip install adlor-gate
+
+    - name: Run Adlor Gate Scan
+      shell: bash
+      run: |
+        adlor-gate scan "${{ inputs.path }}" \
+          --format "${{ inputs.format }}" \
+          --lang "${{ inputs.lang }}" \
+          --fail-on "${{ inputs.fail-on }}" > "${{ inputs.sarif-file }}"
+
+    - name: Upload SARIF results to GitHub Code Scanning
+      if: inputs.format == 'sarif' && always()
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: ${{ inputs.sarif-file }}

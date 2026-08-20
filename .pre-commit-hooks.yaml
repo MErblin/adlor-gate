@@ -1,0 +1,7 @@
+- id: adlor-gate
+  name: adlor-gate security scanner
+  description: AST and security policy interceptor for AI-generated Python, TypeScript, and JavaScript code.
+  entry: adlor-gate scan
+  language: python
+  types_or: [python, ts, tsx, javascript]
+  pass_filenames: true
